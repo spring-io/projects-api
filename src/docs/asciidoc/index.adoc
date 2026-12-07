@@ -140,7 +140,8 @@ include::{snippets}/show-release/links.adoc[]
 
 [[create-release]]
 === Adding a new Release
-We can add a new Release to a Project:
+Documentation is generated from the website content, so this endpoint is a no-op that is retained for backwards compatibility.
+It does not modify any data.
 
 include::{snippets}/create-release/http-request.adoc[]
 
@@ -151,18 +152,6 @@ NOTE: This request requires <<authentication>>.
 ==== Request structure
 
 include::{snippets}/create-release/request-fields.adoc[]
-
-
-[[delete-release]]
-=== Deleting an existing Release
-We can delete an existing Release from a Project:
-
-include::{snippets}/delete-release/http-request.adoc[]
-
-include::{snippets}/delete-release/http-response.adoc[]
-
-NOTE: This request requires <<authentication>>.
-
 
 
 [[generation]]
@@ -187,7 +176,7 @@ The `latestPatch` field provides the most current patch versions for both OSS an
 * Fields within `latestPatch` are omitted when no matching patch is available for that source
 * If no patch information is available at all (e.g. for generations that are not GA), the entire `latestPatch` field will be omitted from the response
 
-Only releases with `GENERAL_AVAILABILITY` status are considered when determining the latest patch.
+The values come from the `latestVersions` of the generation in the project's generated `generations.json`. Only `GENERAL_AVAILABILITY` versions are reported; pre-releases are omitted.
 
 We can get the list of generations for a given project by following the `"generations"` link on the Project resource:
 
@@ -200,27 +189,3 @@ include::{snippets}/show-generation/http-response.adoc[]
 === Response structure
 
 include::{snippets}/show-generation/response-fields.adoc[]
-
-[[repository]]
-== Artifact Repositories
-Releases are hosted on public Artifact Repositories.
-The Spring team deploys artifacts to different repositories, depending on the <<releases-status, Release Status>>.
-You can configure your build system to resolve dependencies from the artifact repositories listed by this service.
-"Generally Available" releases are also available on Maven Central and its mirrors.
-
-Each <<release, Project Release>> has a link to an Artifact Repository resource.
-You can fetch the full list of repositories managed by the Spring team by following the `"repositories"` link on the root endpoint:
-
-include::{snippets}/list-repositories/http-response.adoc[]
-
-And get a single repository by following its canonical link:
-
-include::{snippets}/show-repository/http-response.adoc[]
-
-=== Response structure
-
-include::{snippets}/show-repository/response-fields.adoc[]
-
-=== Links
-
-include::{snippets}/show-repository/links.adoc[]

@@ -17,7 +17,6 @@
 package io.spring.projectapi.web.error;
 
 import io.spring.projectapi.github.ConflictingGithubContentException;
-import io.spring.projectapi.github.NoSuchGithubProjectDocumentationFoundException;
 import io.spring.projectapi.github.NoSuchGithubProjectException;
 
 import org.springframework.http.ResponseEntity;
@@ -39,12 +38,6 @@ public class ExceptionAdvice {
 
 	@ExceptionHandler
 	private ResponseEntity<?> noSuchGithubProjectExceptionHandler(NoSuchGithubProjectException ex) {
-		return NOT_FOUND;
-	}
-
-	@ExceptionHandler
-	private ResponseEntity<?> noSuchGithubProjectDocumentationExceptionHandler(
-			NoSuchGithubProjectDocumentationFoundException ex) {
 		return NOT_FOUND;
 	}
 

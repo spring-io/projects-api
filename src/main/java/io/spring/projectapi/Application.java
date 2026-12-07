@@ -16,9 +16,6 @@
 
 package io.spring.projectapi;
 
-import java.time.Duration;
-
-import io.spring.projectapi.ApplicationProperties.Enterprise;
 import io.spring.projectapi.ApplicationProperties.Github;
 import io.spring.projectapi.github.GithubOperations;
 import io.spring.projectapi.github.GithubQueries;
@@ -29,21 +26,17 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.restclient.RestTemplateBuilder;
 import org.springframework.context.annotation.Bean;
-import org.springframework.core.retry.RetryPolicy;
-import org.springframework.core.retry.RetryTemplate;
-import org.springframework.web.client.HttpClientErrorException;
 
 @SpringBootApplication
 @EnableConfigurationProperties(ApplicationProperties.class)
 public class Application {
 
 	@Bean
-	public GithubOperations githubOperations(RestTemplateBuilder builder, JsonMapper jsonMapper,
-			ApplicationProperties properties, RetryTemplate retryTemplate) {
+	public GithubOperations githubOperations(RestTemplateBuilder builder, ApplicationProperties properties) {
 		Github github = properties.getGithub();
 		String accessToken = github.getAccesstoken();
 		String branch = github.getBranch();
-		return new GithubOperations(builder, jsonMapper, accessToken, branch, retryTemplate);
+		return new GithubOperations(builder, accessToken, branch);
 	}
 
 	@Bean
@@ -52,27 +45,7 @@ public class Application {
 		Github github = properties.getGithub();
 		String accessToken = github.getAccesstoken();
 		String branch = github.getBranch();
-		Enterprise enterprise = properties.getGithub().getEnterprise();
-		String enterpriseToken = enterprise.getAccesstoken();
-		String enterpriseBranch = enterprise.getBranch();
-		return new GithubQueries(builder, jsonMapper, accessToken, branch, enterpriseToken, enterpriseBranch);
-	}
-
-	@Bean
-	public RetryTemplate retryTemplate() {
-		RetryPolicy retryPolicy = RetryPolicy.builder()
-			.maxRetries(9)
-			.delay(Duration.ofMillis(100))
-			.multiplier(2.0)
-			.maxDelay(Duration.ofMillis(10000))
-			.predicate((throwable) -> {
-				if (throwable instanceof HttpClientErrorException ex) {
-					return (ex.getStatusCode().value() == 409);
-				}
-				return false;
-			})
-			.build();
-		return new RetryTemplate(retryPolicy);
+		return new GithubQueries(builder, jsonMapper, accessToken, branch);
 	}
 
 	public static void main(String[] args) {

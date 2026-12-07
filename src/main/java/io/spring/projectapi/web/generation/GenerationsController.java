@@ -18,13 +18,13 @@ package io.spring.projectapi.web.generation;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
-import io.spring.projectapi.ContentSource;
 import io.spring.projectapi.ProjectRepository;
-import io.spring.projectapi.github.ProjectDocumentation;
 import io.spring.projectapi.github.ProjectGeneration;
 import io.spring.projectapi.web.error.ResourceNotFoundException;
 import io.spring.projectapi.web.project.ProjectsController;
+import io.spring.projectapi.web.release.Release;
 
 import org.springframework.hateoas.CollectionModel;
 import org.springframework.hateoas.EntityModel;
@@ -85,16 +85,19 @@ public class GenerationsController {
 	}
 
 	private Generation asGeneration(ProjectGeneration.Generation generation, String id) {
-		String generationName = generation.getGeneration();
-		List<ProjectDocumentation> ossDocumentations = this.projectRepository.getProjectDocumentations(id,
-				ContentSource.OSS);
-		List<ProjectDocumentation> enterpriseDocumentations = this.projectRepository.getProjectDocumentations(id,
-				ContentSource.ENTERPRISE);
-		Generation.LatestPatch latestPatch = PatchVersionResolver.resolveLatestPatch(generationName, ossDocumentations,
-				enterpriseDocumentations);
+		Map<String, String> latestVersions = generation.getLatestVersions();
+		String oss = latestGaVersion(latestVersions.get("oss"));
+		String enterprise = latestGaVersion(latestVersions.get("enterprise"));
+		Generation.LatestPatch latestPatch = (oss != null || enterprise != null)
+				? new Generation.LatestPatch(oss, enterprise) : null;
 		return new Generation(generation.getGeneration(), generation.getInitialRelease(),
 				generation.getSupport().name().toLowerCase(Locale.ROOT), generation.getOssSupportEnd(),
 				generation.getEnterpriseSupportEnd(), generation.getLinkedGenerations(), latestPatch);
+	}
+
+	private String latestGaVersion(String version) {
+		return (version != null && Release.Status.GENERAL_AVAILABILITY.equals(Release.Status.fromVersion(version)))
+				? version : null;
 	}
 
 	private EntityModel<Generation> asModel(String id, Generation generation) {

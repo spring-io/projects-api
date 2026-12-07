@@ -22,11 +22,8 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
-import io.spring.projectapi.ContentSource;
 import io.spring.projectapi.ProjectRepository;
 import io.spring.projectapi.github.NoSuchGithubProjectException;
-import io.spring.projectapi.github.ProjectDocumentation;
-import io.spring.projectapi.github.ProjectDocumentation.Status;
 import io.spring.projectapi.github.ProjectGeneration;
 import io.spring.projectapi.github.ProjectGeneration.SupportType;
 import io.spring.projectapi.test.WebApiTests;
@@ -75,10 +72,6 @@ class GenerationsControllerTests {
 	void generationsReturnsGenerations() throws Exception {
 		given(this.projectRepository.getProjectGenerations("spring-boot")).willReturn(getProjectGenerations());
 		given(this.projectRepository.getProjectSupportPolicy("spring-boot")).willReturn("SPRING_BOOT");
-		given(this.projectRepository.getProjectDocumentations("spring-boot", ContentSource.OSS))
-			.willReturn(getOssDocumentations());
-		given(this.projectRepository.getProjectDocumentations("spring-boot", ContentSource.ENTERPRISE))
-			.willReturn(getEnterpriseDocumentations());
 		this.mvc.perform(get("/projects/spring-boot/generations").accept(MediaTypes.HAL_JSON))
 			.andDo(print())
 			.andExpect(status().isOk())
@@ -134,10 +127,6 @@ class GenerationsControllerTests {
 	void generationReturnsGeneration() throws Exception {
 		given(this.projectRepository.getProjectGenerations("spring-boot")).willReturn(getProjectGenerations());
 		given(this.projectRepository.getProjectSupportPolicy("spring-boot")).willReturn("SPRING_BOOT");
-		given(this.projectRepository.getProjectDocumentations("spring-boot", ContentSource.OSS))
-			.willReturn(getOssDocumentations());
-		given(this.projectRepository.getProjectDocumentations("spring-boot", ContentSource.ENTERPRISE))
-			.willReturn(getEnterpriseDocumentations());
 		this.mvc.perform(get("/projects/spring-boot/generations/2.2.x").accept(MediaTypes.HAL_JSON))
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.name").value("2.2.x"))
@@ -161,31 +150,18 @@ class GenerationsControllerTests {
 	private ProjectGeneration getProjectGenerations() {
 		List<ProjectGeneration.Generation> generations = new ArrayList<>();
 		generations.add(new ProjectGeneration.Generation("1.0.x", YearMonth.parse("2015-03"), SupportType.NONE, null,
-				null, springBootLinkedGenerations("1.0.x")));
+				null, springBootLinkedGenerations("1.0.x"), Map.of()));
 		generations.add(new ProjectGeneration.Generation("2.2.x", YearMonth.parse("2020-02"), SupportType.EXTENDED,
-				YearMonth.parse("2021-03"), YearMonth.parse("2021-03"), springBootLinkedGenerations("2.2.x")));
+				YearMonth.parse("2021-03"), YearMonth.parse("2021-03"), springBootLinkedGenerations("2.2.x"),
+				Map.of("oss", "2.2.10", "enterprise", "2.2.11")));
 		generations.add(new ProjectGeneration.Generation("2.1.x", YearMonth.parse("2020-01"), SupportType.DEFAULT,
-				YearMonth.parse("2021-03"), YearMonth.parse("2022-03"), springBootLinkedGenerations("2.1.x")));
+				YearMonth.parse("2021-03"), YearMonth.parse("2022-03"), springBootLinkedGenerations("2.1.x"),
+				Map.of("oss", "2.1.18")));
 		return new ProjectGeneration(generations);
 	}
 
 	private Map<String, List<String>> springBootLinkedGenerations(String... versions) {
 		return Map.of("spring-boot", Arrays.asList(versions));
-	}
-
-	private List<ProjectDocumentation> getOssDocumentations() {
-		return List.of(
-				new ProjectDocumentation("2.2.10", false, "https://example.com/api", "https://example.com/ref",
-						Status.GENERAL_AVAILABILITY, false),
-				new ProjectDocumentation("2.1.18", false, "https://example.com/api", "https://example.com/ref",
-						Status.GENERAL_AVAILABILITY, false),
-				new ProjectDocumentation("3.0.0-SNAPSHOT", false, "https://example.com/api", "https://example.com/ref",
-						Status.SNAPSHOT, false));
-	}
-
-	private List<ProjectDocumentation> getEnterpriseDocumentations() {
-		return List.of(new ProjectDocumentation("2.2.11", false, "https://example.com/api", "https://example.com/ref",
-				Status.GENERAL_AVAILABILITY, false));
 	}
 
 	FieldDescriptor[] generationPayload() {

@@ -18,14 +18,8 @@ package io.spring.projectapi;
 
 import org.junit.jupiter.api.Test;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.core.retry.RetryPolicy;
-import org.springframework.core.retry.RetryTemplate;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.util.backoff.ExponentialBackOff;
-
-import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Integration tests.
@@ -37,13 +31,7 @@ class ApplicationTests {
 	private ProjectRepository projectRepository;
 
 	@Test
-	void retryTemplate(@Autowired RetryTemplate retryTemplate) {
-		RetryPolicy retryPolicy = retryTemplate.getRetryPolicy();
-		assertThat(retryPolicy.getBackOff()).isInstanceOfSatisfying(ExponentialBackOff.class, (backOff) -> {
-			assertThat(backOff.getInitialInterval()).isEqualTo(100L);
-			assertThat(backOff.getMultiplier()).isEqualTo(2.0);
-			assertThat(backOff.getMaxInterval()).isEqualTo(10000L);
-		});
+	void contextLoads() {
 	}
 
 }
